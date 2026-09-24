@@ -109,6 +109,48 @@ To create a class you need to be careful of those things :
 + `public`: Accessible from outside the class;  
 + `protected`: Private, but accessible by the child classes;  
 
+### Encapsulation 
+Called the heart of the **OOP**, it protect the logic and prevent misuse, the encapsulation principle is to hide the internal data and expose only what is necessary;  
+C++ implements encapsulation using access specifiers :  
++ **private :** To hide and being sure we can't modify to the declared members outside the class;  
++ **public :** when providing public getters and setters we are controlling the access which is part of the encapsulation.  
+
+**Why we use them ?**  
+Imagine we have a class of BankAccount and the balance attribute is public, inside the main function code everyone could modify the balance to whatever he want, or it can be invalid because of no control.  
+```cpp
+class BankAccount
+{
+	public:
+		int balance;
+};
+
+BankAccount bank1; 
+bank1.balance = -9999;
+```
+
+So the solution is the next : 
+```cpp
+class BankAccount
+{
+	private:
+		int balance;
+		
+	public:
+		void deposit(int amount)
+		{
+			if (amount > 0)
+				balance += amount;
+		}
+		void getBalance() const
+		{
+			return (balance);
+		}
+};
+```
+
+Here the user cannot change the balance directly, but using the line `account.deposit(500);` he can;  
+
+
 ### Constructor
 The constructor is a **spacial method** inside the class that :   
 + Has the same name as the class;  
@@ -222,48 +264,6 @@ class Animal
 ```
 So we can create now animal object with only age given, name only, name and age or even nothing;  
 
-### Encapsulation 
-Called the heart of the **OOP**, it protect the logic and prevent misuse, the encapsulation principle is to hide the internal data and expose only what is necessary;  
-C++ implements encapsulation using access specifiers :  
-+ **private :** To hide and being sure we can't modify to the declared members outside the class;  
-+ **public :** when providing public getters and setters we are controlling the access which is part of the encapsulation.  
-
-**Why we use them ?**  
-Imagine we have a class of BankAccount and the balance attribute is public, inside the main function code everyone could modify the balance to whatever he want, or it can be invalid because of no control.  
-```cpp
-class BankAccount
-{
-	public:
-		int balance;
-};
-
-BankAccount bank1; 
-bank1.balance = -9999;
-```
-
-So the solution is the next : 
-```cpp
-class BankAccount
-{
-	private:
-		int balance;
-		
-	public:
-		void deposit(int amount)
-		{
-			if (amount > 0)
-				balance += amount;
-		}
-		void getBalance() const
-		{
-			return (balance);
-		}
-};
-```
-
-Here the user cannot change the balance directly, but using the line `account.deposit(500);` he can;  
-
-
 ### getters and setters
 They are functions used to make a private attribute readable or writable from outside the class :  
 #### Getter
@@ -291,7 +291,42 @@ void setAge(int a)
 }
 ```
 
-# To_do later (easy stuff)
+## Reading and Writing files
+In both cases while reading or writing to files we need to include the library `#include <fstream>` which stand for file stream;  
+### Read From a File
+`std::ifstream` used to read something from a file
+```cpp
+#include <iostream>
+#include <fstream>
+
+int main()
+{
+	ifstream read("text.txt");
+	std::string data;
+	
+	std::getline(read, data);
+	read >> data;
+	std::cout << data << std::endl;
+}
+```
+
+### Writing Into a File
+`std::ofstream` used to write something into a file
+```cpp
+#include <iostream>
+#include <fstream>
+
+int main()
+{
+	ofstream write("text2.txt");
+	std::string data = "Hello world";
+	
+	write << data;
+}
+```
+
+
+# Cpp01: To_do later (easy stuff)
 + Memory basics (dynamically and statically);  
 + References and Pointers;  
 + File streams;  
@@ -299,7 +334,7 @@ void setAge(int a)
 
 
 
-# Orthodox Canonical, Operator overloading, fixed and floating points
+# Cpp02: Orthodox Canonical, Operator overloading, fixed and floating points
 
 ## Orthodox Canonical Class Form
 Its a standard set of rules that ensure the classes behave well and correct while copying its object, assigning it or destroying it.  
@@ -315,10 +350,14 @@ If a class manages resources (pointers, file handles, sockets, etc.) the default
 + Leads to double deletes, memory leaks or dangling pointers.  
 
 #### Shallow copying, deep copying and dangling pointers
+**Shallow copying :** While copying an object without the copy constructor or the assignment operator, all variable values are copied, but dynamically allocated memory addresses are shared between objects, also both objects point to the same heap memory, so changes made through one object affect the other;  
 
-+ **Shallow copying :** While copying an object without the copy constructor or the assignment operator, all variable values are copied, but dynamically allocated memory addresses are shared between objects, also both objects point to the same heap memory, so changes made through one object affect the other;  
-+ **Deep copying :** The new object is created by copying all the variable values and allocating separate memory for dynamically allocated variables, both the original and copied objects store their data in different memory locations,  while changing one it doesn't affect the other one.  
-+ **Dangling pointers :** Is a pointer that point to a memory location that has been deallocated or is not longer valid, accessing or dereferencing a dangling pointer results in undefined behavior.  
+#### Deep copying
+**Deep copying :** The new object is created by copying all the variable values and allocating separate memory for dynamically allocated variables, both the original and copied objects store their data in different memory locations,  while changing one it doesn't affect the other one.  
+
+#### Dangling pointers
+**Dangling pointers :** Is a pointer that point to a memory location that has been deallocated or is not longer valid, accessing or dereferencing a dangling pointer results in undefined behavior.  
+
 
 ### Default Constructor
 The default constructor is a function that runs when a new object is created and declared without parameters,  the important thing it did is making sure all the members are initialized. Initialization is not the same as assignment :    
@@ -437,3 +476,46 @@ class SmartD
 		}
 }
 ```
+
+### Destructor
+
+
+## Fixed Point and Floating Point
+The main idea is how we represent the **real numbers (xx.yy)** in memory
+### Fixed Point
+The core idea of the fixed point is fixing the place of the radix point and setting a part for the Integer part and the rest for the fraction part.  
+We don't have a built-in type named fixed point, everyone's gonna want his own configuration of the place of the radix point, so the best practice is to create a class of fixed point and define your needs.  
+<p align=center>
+	<img src= "fixed.png" width=400>
+</p>
+
+To represent huge number we need to give them a variable with huge number of bits, the core idea is to set the fraction bits number, for example setting the fraction number to 8 (scale=2^8), that means we set the last 8 bits exactly to the fraction part.  
+```
+REAL VALUE × SCALE = RAW INTEGER
+```
+This raw integer is repsented inside the class declaration, if we want to know our real value we divide the raw by the scale.  
+<p align=center>
+	<img src= "fractional.png" width=400>
+</p>
+
+To represent `5.5`:  
+we set the fraction number to 8 bits, so the scale now is 2^8 equal to 256;  
+The raw integer is represented as `5.5 * 256 = 1408`
+
+### Floating Point
+The numbers with veeery large or very small numbers can be represented using floating point numbers.  
+The representation of the floating point is very similar to the representation of the decimal numbers on the scientific notations.   
++ 0.02035 we write 2.035 * 10^(-2)  
++ 1337.42015 -> 1.33742015 * 10^(3)  
+<p align=center>
+	<img src= "floating.png" width=600>
+</p>
+
+### Fixed vs Floating
+The fixed point are invented and used first.  
+Why Finance, Banking systems prefer fixed more than floating point ?  
+because floating points suffer from binary rounding errors (0.1 + 0.2 = 0.30004), so the best way to store the exact value of the variable is by storing them into the fixed point which got more precision in addition and so on.  
+
+# CPP04: Subtype Polymorphism, Abstract Classes, and Interfaces
+
+## Subtype Polymorphism
