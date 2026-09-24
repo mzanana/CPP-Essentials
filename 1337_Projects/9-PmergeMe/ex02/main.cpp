@@ -10,8 +10,10 @@ bool parseInput(int ac, char**av, std::vector<VectFord>& vect, std::deque<DeqFor
         std::istringstream iss(av[i]);
         std::string token;
 
+		bool checker = false;
         while (iss >> token)
         {
+			checker = true;
             for (std::size_t j = 0; j < token.size(); ++j)
             {
                 if (!std::isdigit(token[j]))
@@ -28,6 +30,8 @@ bool parseInput(int ac, char**av, std::vector<VectFord>& vect, std::deque<DeqFor
             vect.push_back(static_cast<int>(value));
             deq.push_back(static_cast<int>(value));
         }
+		if (!checker)
+			return (false);
     }
 
     return true;
