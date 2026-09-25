@@ -479,6 +479,34 @@ class SmartD
 
 ### Destructor
 
+The Destructor is a special member function prefixed with `~` that is automatically called when an object goes out of the scope, it can't be overloaded or static and the class can have only one desctructor and its main goal is to release resources and destroy objects in reverse order of creation.  
+syntax: 
+```c++
+~className(){  
+// Body of destructor  
+}
+```
+Example :  
+```c++
+#include <iostream>
+
+class test
+{
+	public:
+		test(){std::cout << "constructor call\n";}
+		~test(){std::cout << "destructor called\n";}
+}
+
+int main()
+{
+	test* p = new test;
+}
+```
+The output gonna be something like that :  
+```
+constructor called
+destructor called
+```
 
 ## Fixed Point and Floating Point
 The main idea is how we represent the **real numbers (xx.yy)** in memory
@@ -516,6 +544,5 @@ The fixed point are invented and used first.
 Why Finance, Banking systems prefer fixed more than floating point ?  
 because floating points suffer from binary rounding errors (0.1 + 0.2 = 0.30004), so the best way to store the exact value of the variable is by storing them into the fixed point which got more precision in addition and so on.  
 
-# CPP04: Subtype Polymorphism, Abstract Classes, and Interfaces
-
+# Polymorphism
 ## Subtype Polymorphism
