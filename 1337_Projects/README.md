@@ -545,4 +545,146 @@ Why Finance, Banking systems prefer fixed more than floating point ?
 because floating points suffer from binary rounding errors (0.1 + 0.2 = 0.30004), so the best way to store the exact value of the variable is by storing them into the fixed point which got more precision in addition and so on.  
 
 # Polymorphism
-## Subtype Polymorphism
+## Introduction
+### Definition
+The word polymorphism came from poly, which means having many forms, in c++ concept it can be applied to functions and operators, achieved through overloading and overriding.  
+### Overloading and Overriding
++ **Overloading :** Defining multiple functions with the same name but different signatures, it happens at compile-time;  
++ **Overriding    :** Redefining base class virtual function in a derived class using the **exact** same signature, it happens at runtime.  
+
+### Types
+<p align=center>
+	<img src= "Poly.webp" width=650>
+</p>
+
+## Compile-Time Polymorphism
+Also known as ad-hoc polymorphism. Offer the ability of a single function or operator to behave differently depending on the specific data types passed into it.  
+The compiler decide which function or operator should be used based on the parameters during compilation. It is achieved using :  
+### Function Overloading
+Allows multiple functions to have the same function name, but different int he number or the type of parameters 
+```c++
+#include <iostream>
+
+class Addition
+{
+	void add(int a, int b)
+	{
+		std::cout << "Integers addition of " << a << " and " << b << " is " << a + b << std::endl;
+	}
+	
+	
+	void add(float a, float b)
+	{
+		std::cout << "Floats addition of " << a << " and " << b << " is " << a + b << std::endl;
+	}
+};
+
+int main()
+{
+	Addition temp;
+	
+	temp.add(13, 37);
+	
+	temp.add(13.37, 42.02);
+	
+	return (0);
+}
+```
+
+### Operator Overloading
+For classes objects we don't know how to use operators on them such +, -, = ...  
+Operator overloading gives a custom meaning to the existing operators
+```c++
+#include <iostream>
+
+class Complex
+{
+	public:
+		int real, imag;
+		Complex(int x, int y) : real(x), imag(y){}
+		
+		Complex operator+(const Complex& obj)
+		{
+			this->real += obj.real;
+			this->imag += obj.imag;
+			return (this);
+		}
+}
+
+int main()
+{
+	Complex c1(13, 37), c2(42, 02); c3 = c1 + c2;
+	
+	std::cout << c3.real << " + i" << c3.imag;
+	return (0);
+}
+```
+
+
+## Runtime Polymorphism
+Runtime polymorphism is 100% reliant on **inheritence**. The decision about which function to execute is made while the program is running not at compiling time, the decision is determined based on the actual object type not the reference or pointer type.  
+`Base* obj = new Derived()`, on this situation using the polymorphism even using `obj->print()` should print the output implemented on the `Derived` class not the `Base` class.  
+Achieved by method overriding using the **virtual** functions and function **overriding**.  
+
+### Function overriding
+Refers to the process of creating new definition to a base class method in the derived class, rules should be followed to create overrided methods, the new method implemented in the derived class should be in the same name and the exact parameters of the base class method want to override. 
+
+### Virtual Function
+Is a method that is declared on the base class using the word `virtual` at the beginning of the impementation and ovirridden in a derived class, the keyword enable the runtime polymorphism
+
+```cpp
+#include <iostream>
+
+class Animal
+{
+	virtual void makeSound()
+	{
+		std::cout << "Animal make sound" << std::endl;
+	}
+}
+
+class Dog : public Animal
+{
+	void makeSound()
+	{
+		std::cout << "Dog Barks" << std::endl;
+	}
+}
+
+int main()
+{
+	Animal* a = new Dog();
+	a->makeSound(); // should print Dog Barks even if the type of `a` is Animal
+}
+
+```
+
+The `Dog` class provides its own implementation of the `makeSound()` method even when declaring the pointer as `Animal*` type.    
+
+### Pure Virtual Function - Abstract Class
+Declared by assigning `= 0` to the virtual function, it makes the class abstract and requires derived classes to provide an implementation.  
+Any class with at least one pure virtual function is an **abstract** class, each derived class should implement they own function based on the pure virtual functions declared on the base class.  
+
+Always use `virtual` keyword on the destructor while working on as abstract class :  
+```c++
+class Base
+{
+	public:
+		virtual void display() = 0;
+		virtual ~Base() = 0;
+};
+
+Base::~Base()
+{
+	std::cout << "Base destructor called!" << std::endl;
+}
+```
+
+### Vtable - Vptr
+Compile-generated mechanisms so the virtual functions achieve runtime polymorphism.  
+**Vtable :** Virtual Table, and there is one vtable per class not per object, in reality vtable is an array of function pointers stored in the read only memory segment of the program, the vtable contain the memory addresses of the virtual functions.  
+
+<p align=center>
+	<img src= "vptr.GIF" width=400>
+</p>
+
